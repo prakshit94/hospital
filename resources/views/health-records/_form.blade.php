@@ -162,6 +162,18 @@
             </div>
 
             <div class="space-y-2 lg:col-span-3">
+                <label for="employee_photo" class="text-sm font-bold text-foreground/80">Employee Photo (Optional)</label>
+                <input id="employee_photo" type="file" name="photo" accept="image/jpeg,image/png"
+                       class="block w-full rounded-xl border border-border bg-secondary/30 p-3 text-sm">
+                <p class="text-xs text-muted-foreground">JPG or PNG, up to 2 MB. Used on the medical card. Leave empty to keep the current photo.</p>
+                @error('photo') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
+                @php $currentPhoto = ($prefillEmployee ?? $record->employee)?->photo_data_uri; @endphp
+                @if($currentPhoto)
+                    <img src="{{ $currentPhoto }}" alt="Current employee photo" style="width:80px;height:96px;object-fit:contain" class="rounded-lg border border-border">
+                @endif
+            </div>
+
+            <div class="space-y-2 lg:col-span-3">
                 <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. Address</label>
                 <input type="text" name="address" value="{{ old('address', $prefillEmployee?->address ?? $record->address ?? '') }}"
                        class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20">

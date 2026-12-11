@@ -124,6 +124,7 @@ class EmployeeHealthRecordController extends Controller
             'company_id' => 'required|exists:companies,id',
             'employee_id' => 'nullable|string|max:255',
             'full_name' => 'required|string|max:255',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048|dimensions:max_width=6000,max_height=6000',
             'gender' => 'required|in:male,female,other',
             'dob' => 'required|date|before:today',
             'mobile' => 'nullable|string|max:20',
@@ -268,6 +269,27 @@ class EmployeeHealthRecordController extends Controller
         ];
     }
 
+    private function saveEmployeePhoto(Request $request, Employee $employee): void
+    {
+        if (!$request->hasFile('photo')) {
+            return;
+        }
+
+        $oldPath = $employee->photo_path;
+        $path = $request->file('photo')->store('employee-photos/'.$employee->uuid, 'local');
+        if (!$path) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'photo' => 'The photo could not be saved. Please try again.',
+            ]);
+        }
+
+        $employee->update(['photo_path' => $path]);
+
+        if ($oldPath && str_starts_with($oldPath, 'employee-photos/')) {
+            DB::afterCommit(static fn () => Storage::disk('local')->delete($oldPath));
+        }
+    }
+
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate($this->getValidationRules());
@@ -312,12 +334,14 @@ class EmployeeHealthRecordController extends Controller
                 ]
             );
 
+            $this->saveEmployeePhoto($request, $employee);
+
             // 2. Create Health Checkup
             $checkupData = collect($validated)->except([
                 'company_id', 'employee_id', 'full_name', 'gender', 'dob', 'mobile', 'email', 
                 'blood_group', 'father_name', 'marital_status', 'husband_name', 'address', 
                 'identification_mark', 'joining_date', 'department', 'designation', 
-                'habits', 'dependent', 'prev_occ_history', 'status'
+                'habits', 'dependent', 'prev_occ_history', 'status', 'photo'
             ])->toArray();
 
             $checkupData['employee_id'] = $employee->id;
@@ -453,12 +477,14 @@ class EmployeeHealthRecordController extends Controller
                 ]
             );
 
+            $this->saveEmployeePhoto($request, $employee);
+
             // 2. Update Checkup Details
             $checkupData = collect($validated)->except([
                 'company_id', 'employee_id', 'full_name', 'gender', 'dob', 'mobile', 'email', 
                 'blood_group', 'father_name', 'marital_status', 'husband_name', 'address', 
                 'identification_mark', 'joining_date', 'department', 'designation', 
-                'habits', 'dependent', 'prev_occ_history', 'status'
+                'habits', 'dependent', 'prev_occ_history', 'status', 'photo'
             ])->toArray();
 
             $checkupData['employee_id'] = $employee->id; // Link to the resolved employee
@@ -571,6 +597,17 @@ class EmployeeHealthRecordController extends Controller
         return $pdf->setPaper('a4', 'portrait')
                    ->setOption(['isRemoteEnabled' => true])
                    ->download("Form_33_{$record->employee->employee_id}.pdf");
+    }
+
+    public function printCard(HealthCheckup $record)
+    {
+        $record->loadMissing(['employee.company']);
+
+        return \Barryvdh\DomPDF\Facade\Pdf::loadView('health-records.print_card', [
+            'record' => $record,
+            'employee' => $record->employee,
+        ])->setPaper([0, 0, 425.20, 276.38])
+            ->download("Medical_Card_{$record->employee->employee_id}.pdf");
     }
 
     public function printAll(HealthCheckup $record): \Illuminate\Http\Response|\Symfony\Component\HttpFoundation\BinaryFileResponse|RedirectResponse

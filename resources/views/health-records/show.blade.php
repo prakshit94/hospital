@@ -977,6 +977,10 @@
                         Form 33 (Fitness Cert)
                         <svg xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;opacity:.4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10v10M7 17 17 7"/></svg>
                     </a>
+                    <a href="{{ route('health-records.print-card', $record->uuid) }}" target="_blank" class="hr-form-btn">
+                        Print Card
+                        <svg xmlns="http://www.w3.org/2000/svg" style="width:14px;height:14px;opacity:.4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7h10v10M7 17 17 7"/></svg>
+                    </a>
                     <div class="hr-form-divider"></div>
                     <a href="{{ route('health-records.print-all', $record->uuid) }}" target="_blank" class="hr-form-btn hr-form-btn-primary">
                         Print Complete Report
