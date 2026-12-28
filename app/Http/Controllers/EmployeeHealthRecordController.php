@@ -38,7 +38,7 @@ class EmployeeHealthRecordController extends Controller
      */
     public function index(Request $request): View
     {
-        $perPage = max(5, min(100, (int) $request->integer('per_page', 10)));
+        $perPage = max(5, min(1000, (int) $request->integer('per_page', 10)));
         
         // We list checkups, but we can search by employee details
         $query = HealthCheckup::query()
@@ -171,9 +171,13 @@ class EmployeeHealthRecordController extends Controller
             'right_eye_specs' => 'nullable|string|max:5000',
             'left_eye_specs' => 'nullable|string|max:5000',
             'near_vision_right' => 'nullable|string|max:5000',
+            'near_vision_right_without' => 'nullable|string|max:5000',
             'near_vision_left' => 'nullable|string|max:5000',
+            'near_vision_left_without' => 'nullable|string|max:5000',
             'distant_vision_right' => 'nullable|string|max:5000',
+            'distant_vision_right_without' => 'nullable|string|max:5000',
             'distant_vision_left' => 'nullable|string|max:5000',
+            'distant_vision_left_without' => 'nullable|string|max:5000',
             'colour_vision' => 'nullable|string|max:5000',
             'eye' => 'nullable|string|max:5000',
             'nose' => 'nullable|string|max:5000',
@@ -560,7 +564,7 @@ class EmployeeHealthRecordController extends Controller
     }
 
     // PDF printing methods will now receive HealthCheckup instead of the old record
-    public function print(HealthCheckup $record)
+    public function print(Request $request, HealthCheckup $record)
     {
         $record->loadMissing(['employee.company']);
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('health-records.print', [
@@ -568,12 +572,20 @@ class EmployeeHealthRecordController extends Controller
             'employee' => $record->employee
         ]);
         
+        $filename = "Medical_Report_{$record->employee->employee_id}.pdf";
+        
+        if ($request->query('action') === 'stream') {
+            return $pdf->setPaper('a4')
+                       ->setOption(['isRemoteEnabled' => true])
+                       ->stream($filename);
+        }
+
         return $pdf->setPaper('a4')
                    ->setOption(['isRemoteEnabled' => true])
-                   ->download("Medical_Report_{$record->employee->employee_id}.pdf");
+                   ->download($filename);
     }
 
-    public function printForm32(HealthCheckup $record)
+    public function printForm32(Request $request, HealthCheckup $record)
     {
         $record->loadMissing(['employee.company']);
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('health-records.print_form32', [
@@ -581,12 +593,20 @@ class EmployeeHealthRecordController extends Controller
             'employee' => $record->employee
         ]);
         
+        $filename = "Form_32_{$record->employee->employee_id}.pdf";
+        
+        if ($request->query('action') === 'stream') {
+            return $pdf->setPaper('a4', 'landscape')
+                       ->setOption(['isRemoteEnabled' => true])
+                       ->stream($filename);
+        }
+
         return $pdf->setPaper('a4', 'landscape')
                    ->setOption(['isRemoteEnabled' => true])
-                   ->download("Form_32_{$record->employee->employee_id}.pdf");
+                   ->download($filename);
     }
 
-    public function printForm33(HealthCheckup $record)
+    public function printForm33(Request $request, HealthCheckup $record)
     {
         $record->loadMissing(['employee.company']);
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('health-records.print_form33', [
@@ -594,9 +614,17 @@ class EmployeeHealthRecordController extends Controller
             'employee' => $record->employee
         ]);
         
+        $filename = "Form_33_{$record->employee->employee_id}.pdf";
+        
+        if ($request->query('action') === 'stream') {
+            return $pdf->setPaper('a4', 'portrait')
+                       ->setOption(['isRemoteEnabled' => true])
+                       ->stream($filename);
+        }
+
         return $pdf->setPaper('a4', 'portrait')
                    ->setOption(['isRemoteEnabled' => true])
-                   ->download("Form_33_{$record->employee->employee_id}.pdf");
+                   ->download($filename);
     }
 
     public function printCard(HealthCheckup $record)
@@ -610,7 +638,7 @@ class EmployeeHealthRecordController extends Controller
             ->download("Medical_Card_{$record->employee->employee_id}.pdf");
     }
 
-    public function printAll(HealthCheckup $record): \Illuminate\Http\Response|\Symfony\Component\HttpFoundation\BinaryFileResponse|RedirectResponse
+    public function printAll(Request $request, HealthCheckup $record): \Illuminate\Http\Response|\Symfony\Component\HttpFoundation\BinaryFileResponse|RedirectResponse
     {
         $record->loadMissing(['employee.company', 'documents']);
 
@@ -700,7 +728,13 @@ class EmployeeHealthRecordController extends Controller
         }
 
         if (file_exists($mergedPdfPath)) {
-            return response()->download($mergedPdfPath, "Complete_Report_{$record->employee->employee_id}.pdf")->deleteFileAfterSend(true);
+            $filename = "Complete_Report_{$record->employee->employee_id}.pdf";
+            if ($request->query('action') === 'stream') {
+                return response()->file($mergedPdfPath, [
+                    'Content-Disposition' => 'inline; filename="' . $filename . '"'
+                ])->deleteFileAfterSend(true);
+            }
+            return response()->download($mergedPdfPath, $filename)->deleteFileAfterSend(true);
         }
 
         return back()->withErrors(['error' => 'Failed to generate combined PDF report.']);
@@ -774,7 +808,13 @@ class EmployeeHealthRecordController extends Controller
             ->setPaper('a4', $paper)
             ->setOption(['isRemoteEnabled' => true]);
             
-        return $pdf->download("Bulk_{$formType}_" . date('Ymd_His') . ".pdf");
+        $filename = "Bulk_{$formType}_" . date('Ymd_His') . ".pdf";
+        
+        if ($request->input('stream') === 'true') {
+            return $pdf->stream($filename);
+        }
+            
+        return $pdf->download($filename);
     }
 
     /**
@@ -811,7 +851,7 @@ class EmployeeHealthRecordController extends Controller
 
         // Query Employees directly to ensure all active employees are included,
         // even if they haven't had a health checkup yet.
-        $employees = Employee::with(['company'])
+        $employees = Employee::with(['company', 'checkups'])
             ->where('company_id', $company->id)
             ->where('status', 'active')
             ->get();
@@ -853,24 +893,32 @@ class EmployeeHealthRecordController extends Controller
                 // Top Row: Company Name
                 fputcsv($handle, [$companyName]);
                 // Header Row
-                fputcsv($handle, ['SR NO', 'EMP NO', 'NAME', 'AGE/SEX', 'DEPARTMENT']);
+                fputcsv($handle, ['SR.NO', 'REG.NO', 'NAME', 'AGE/SEX', 'DEPARTMENT', 'FORM32*33', 'BLOOD', 'PFT', 'REMARK']);
                 
                 $srNo = 1;
                 foreach ($companyRecords as $record) {
                     // Handle both HealthCheckup and Employee models
                     $employee = ($record instanceof \App\Models\Employee) ? $record : $record->employee;
+                    $checkup = ($record instanceof \App\Models\HealthCheckup) ? $record : $employee->checkups->first();
                     
                     if (!$employee) continue;
 
-                    $age = $employee->dob ? \Carbon\Carbon::parse($employee->dob)->age : 'N/A';
+                    $age = $employee->dob ? \Carbon\Carbon::parse($employee->dob)->age : '';
+                    $ageStr = $age ? $age . 'Y' : '';
                     $sex = strtoupper(substr($employee->gender ?? '', 0, 1));
+                    $ageSex = $ageStr && $sex ? "$ageStr/$sex" : ($ageStr ?: $sex);
                     
+                    $fullDisplayName = trim($employee->full_name . ' ' . ($employee->father_name ?? ''));
                     fputcsv($handle, [
                         $srNo++,
                         $employee->employee_id,
-                        $employee->full_name,
-                        "$age/$sex",
-                        $employee->department
+                        $fullDisplayName,
+                        $ageSex,
+                        $employee->department,
+                        $checkup->health_status ?? '-',
+                        $checkup->blood_group ?? '-',
+                        $checkup->pft ?? '-',
+                        $checkup->doctor_remarks ?? $checkup->advice ?? '-'
                     ]);
                 }
                 // Spacing between companies

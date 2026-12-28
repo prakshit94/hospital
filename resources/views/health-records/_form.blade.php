@@ -112,7 +112,7 @@
             </div>
 
             <div class="space-y-2">
-                <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. Company Name <span class="text-red-500">*</span></label>
+                <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. Company Name & Address <span class="text-red-500">*</span></label>
                 <select name="company_id" required id="company_id"
                         class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20 @error('company_id') border-red-500 @enderror">
                     <option value="">Select Company</option>
@@ -130,6 +130,7 @@
             <div class="space-y-2">
                 <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. Dependents</label>
                 <input type="text" name="dependent" value="{{ old('dependent', $prefillEmployee?->dependent ?? $record->dependent ?? '') }}"
+                       oninput="this.value = this.value.replace(/[^0-9]/g, '').split('').join('+')"
                        class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20">
             </div>
 
@@ -260,67 +261,167 @@
         </div>
     </div>
 
-    <!-- 4. Vision Examination -->
-    <div class="rounded-[2.5rem] border border-border bg-card p-8 shadow-sm space-y-6">
-        <div class="flex items-center gap-3 border-b border-border/50 pb-4">
-            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500">
-                <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
-                </svg>
+   <!-- 4. Vision Examination -->
+
+<div class="rounded-[2.5rem] border border-border bg-card p-8 shadow-sm space-y-6">
+    <div class="flex items-center gap-3 border-b border-border/50 pb-4">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500">
+            <svg xmlns="http://www.w3.org/2000/svg" class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        </div>
+        <h3 class="text-xl font-bold text-foreground">4. Vision Examination</h3>
+    </div>
+
+<div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+
+    <!-- Right Eye -->
+    <div class="space-y-4 rounded-2xl bg-secondary/10 p-4">
+        <h4 class="font-black text-[10px] uppercase text-primary/60 tracking-widest border-b border-primary/10 pb-2">
+            Right Eye
+        </h4>
+
+        <!-- With Specs -->
+        <div>
+            <h5 class="mb-2 text-[10px] font-bold uppercase text-muted-foreground">
+                With Specs
+            </h5>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-muted-foreground uppercase">
+                        Near Vision
+                    </label>
+                    <input type="text"
+                           name="near_vision_right"
+                           value="{{ old('near_vision_right', $record->near_vision_right ?? 'N/') }}"
+                           class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-muted-foreground uppercase">
+                        Distant Vision
+                    </label>
+                    <input type="text"
+                           name="distant_vision_right"
+                           value="{{ old('distant_vision_right', $record->distant_vision_right ?? '6/') }}"
+                           class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
+                </div>
             </div>
-            <h3 class="text-xl font-bold text-foreground">4. Vision Examination</h3>
         </div>
 
-        <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
-            <!-- Right Eye -->
-            <div class="space-y-4 rounded-2xl bg-secondary/10 p-4">
-                <h4 class="font-black text-[10px] uppercase text-primary/60 tracking-widest border-b border-primary/10 pb-2">Right Eye</h4>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <div class="space-y-1">
-                        <label class="text-[10px] font-bold text-muted-foreground uppercase">Specs</label>
-                        <input type="text" name="right_eye_specs" value="{{ old('right_eye_specs', $record->right_eye_specs ?? '') }}"
-                               class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-[10px] font-bold text-muted-foreground uppercase">Near Vision</label>
-                        <input type="text" name="near_vision_right" value="{{ old('near_vision_right', $record->near_vision_right ?? '') }}"
-                               class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-[10px] font-bold text-muted-foreground uppercase">Distant Vision</label>
-                        <input type="text" name="distant_vision_right" value="{{ old('distant_vision_right', $record->distant_vision_right ?? '') }}"
-                               class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
-                    </div>
+        <!-- Without Specs -->
+        <div>
+            <h5 class="mb-2 text-[10px] font-bold uppercase text-muted-foreground">
+                Without Specs
+            </h5>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-muted-foreground uppercase">
+                        Near Vision
+                    </label>
+                    <input type="text"
+                           name="near_vision_right_without"
+                           value="{{ old('near_vision_right_without', $record->near_vision_right_without ?? 'N/') }}"
+                           class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
                 </div>
-            </div>
-            <!-- Left Eye -->
-            <div class="space-y-4 rounded-2xl bg-secondary/10 p-4">
-                <h4 class="font-black text-[10px] uppercase text-primary/60 tracking-widest border-b border-primary/10 pb-2">Left Eye</h4>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-                    <div class="space-y-1">
-                        <label class="text-[10px] font-bold text-muted-foreground uppercase">Specs</label>
-                        <input type="text" name="left_eye_specs" value="{{ old('left_eye_specs', $record->left_eye_specs ?? '') }}"
-                               class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-[10px] font-bold text-muted-foreground uppercase">Near Vision</label>
-                        <input type="text" name="near_vision_left" value="{{ old('near_vision_left', $record->near_vision_left ?? '') }}"
-                               class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="text-[10px] font-bold text-muted-foreground uppercase">Distant Vision</label>
-                        <input type="text" name="distant_vision_left" value="{{ old('distant_vision_left', $record->distant_vision_left ?? '') }}"
-                               class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
-                    </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-muted-foreground uppercase">
+                        Distant Vision
+                    </label>
+                    <input type="text"
+                           name="distant_vision_right_without"
+                           value="{{ old('distant_vision_right_without', $record->distant_vision_right_without ?? '6/') }}"
+                           class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
                 </div>
-            </div>
-            <div class="space-y-2 md:col-span-2">
-                <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. Colour Vision</label>
-                <input type="text" name="colour_vision" value="{{ old('colour_vision', $record->colour_vision ?? '') }}"
-                       class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20">
             </div>
         </div>
     </div>
+
+    <!-- Left Eye -->
+    <div class="space-y-4 rounded-2xl bg-secondary/10 p-4">
+        <h4 class="font-black text-[10px] uppercase text-primary/60 tracking-widest border-b border-primary/10 pb-2">
+            Left Eye
+        </h4>
+
+        <!-- With Specs -->
+        <div>
+            <h5 class="mb-2 text-[10px] font-bold uppercase text-muted-foreground">
+                With Specs
+            </h5>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-muted-foreground uppercase">
+                        Near Vision
+                    </label>
+                    <input type="text"
+                           name="near_vision_left"
+                           value="{{ old('near_vision_left', $record->near_vision_left ?? 'N/') }}"
+                           class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-muted-foreground uppercase">
+                        Distant Vision
+                    </label>
+                    <input type="text"
+                           name="distant_vision_left"
+                           value="{{ old('distant_vision_left', $record->distant_vision_left ?? '6/') }}"
+                           class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
+                </div>
+            </div>
+        </div>
+
+        <!-- Without Specs -->
+        <div>
+            <h5 class="mb-2 text-[10px] font-bold uppercase text-muted-foreground">
+                Without Specs
+            </h5>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-muted-foreground uppercase">
+                        Near Vision
+                    </label>
+                    <input type="text"
+                           name="near_vision_left_without"
+                           value="{{ old('near_vision_left_without', $record->near_vision_left_without ?? 'N/') }}"
+                           class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
+                </div>
+
+                <div class="space-y-1">
+                    <label class="text-[10px] font-bold text-muted-foreground uppercase">
+                        Distant Vision
+                    </label>
+                    <input type="text"
+                           name="distant_vision_left_without"
+                           value="{{ old('distant_vision_left_without', $record->distant_vision_left_without ?? '6/') }}"
+                           class="w-full rounded-lg border-border bg-background py-1.5 px-3 text-xs">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Colour Vision -->
+    <div class="space-y-2 md:col-span-2">
+        <label class="text-sm font-bold text-foreground/80">
+            {{ $labelCounter++ }}. Colour Vision
+        </label>
+
+        <input type="text"
+               name="colour_vision"
+               value="{{ old('colour_vision', $record->colour_vision ?? '') }}"
+               class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20">
+    </div>
+
+</div>
+
+</div>
+
 
     <!-- 5. Local Examination -->
     <div class="rounded-[2.5rem] border border-border bg-card p-8 shadow-sm space-y-6">
@@ -334,10 +435,20 @@
         </div>
 
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-5">
-            @foreach(['eye' => 'Eye', 'nose' => 'Nose', 'ear' => 'Ear', 'conjunctiva' => 'Conjunctiva', 'tongue' => 'Tongue', 'nails' => 'Nails', 'throat' => 'Throat', 'skin' => 'Skin', 'teeth' => 'Teeth', 'pefr' => 'PEFR', 'eczema' => 'Eczema', 'cyanosis' => 'Cyanosis', 'jaundice' => 'Jaundice', 'anaemia' => 'Anaemia', 'oedema' => 'Oedema', 'clubbing' => 'Clubbing', 'allergy_status' => 'Allergy'] as $key => $label)
+            @php
+                $localExamFields = [
+                    'eye' => ['Eye', 'Normal'], 'nose' => ['Nose', 'Normal'], 'ear' => ['Ear', 'Normal'],
+                    'conjunctiva' => ['Conjunctiva', 'Normal'], 'tongue' => ['Tongue', 'Normal'], 'nails' => ['Nails', 'Normal'],
+                    'throat' => ['Throat', 'Normal'], 'skin' => ['Skin', 'Normal'], 'teeth' => ['Teeth', 'Normal'],
+                    'pefr' => ['PEFR', 'Normal'], 'eczema' => ['Eczema', 'No'], 'cyanosis' => ['Cyanosis', 'No'],
+                    'jaundice' => ['Jaundice', 'No'], 'anaemia' => ['Anaemia', 'No'], 'oedema' => ['Oedema', 'No'],
+                    'clubbing' => ['Clubbing', 'No'], 'allergy_status' => ['Allergy', 'No']
+                ];
+            @endphp
+            @foreach($localExamFields as $key => $data)
                 <div class="space-y-2">
-                    <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. {{ $label }}</label>
-                    <input type="text" name="{{ $key }}" value="{{ old($key, $record->$key ?? '') }}"
+                    <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. {{ $data[0] }}</label>
+                    <input type="text" name="{{ $key }}" value="{{ old($key, $record->$key ?? $data[1]) }}"
                            class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20">
                 </div>
             @endforeach
@@ -359,7 +470,7 @@
             @foreach(['hypertension' => 'Hypertension', 'diabetes' => 'Diabetes', 'dyslipidemia' => 'Dyslipidemia', 'radiation_effect' => 'Radiation Effect', 'vertigo' => 'Vertigo', 'tuberculosis' => 'Tuberculosis', 'thyroid_disorder' => 'Thyroid Disorder', 'epilepsy' => 'Epilepsy', 'asthma' => 'Bronchial Asthma (Br_Asthma)', 'heart_disease' => 'Heart Disease'] as $key => $label)
                 <div class="space-y-2">
                     <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. {{ $label }}</label>
-                    <input type="text" name="{{ $key }}" value="{{ old($key, $record->$key ?? '') }}"
+                    <input type="text" name="{{ $key }}" value="{{ old($key, $record->$key ?? 'No') }}"
                            class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20">
                 </div>
             @endforeach
@@ -404,7 +515,7 @@
             @foreach(['family_father' => 'Father', 'family_mother' => 'Mother', 'family_brother' => 'Brother', 'family_sister' => 'Sister'] as $key => $label)
                 <div class="space-y-2">
                     <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. {{ $label }}</label>
-                    <input type="text" name="{{ $key }}" value="{{ old($key, $record->$key ?? '') }}"
+                    <input type="text" name="{{ $key }}" value="{{ old($key, $record->$key ?? 'NAD') }}"
                            class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20">
                 </div>
             @endforeach
@@ -423,10 +534,20 @@
         </div>
 
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            @foreach(['resp_system' => 'Respiratory System', 'genito_urinary' => 'Genito Urinary System', 'cvs' => 'CVS (Cardiovascular System)', 'cns' => 'CNS (Central Nervous System)', 'per_abdomen' => 'Per Abdomen', 'ent' => 'ENT'] as $key => $label)
+            @php
+                $systemicExamFields = [
+                    'resp_system' => ['Respiratory System', 'Air Entry Bilateral Equal, No Creps/Rhonchi'],
+                    'genito_urinary' => ['Genito Urinary System', 'Normal'],
+                    'cvs' => ['CVS (Cardiovascular System)', 'S1,S2-Normal,No Murmur'],
+                    'cns' => ['CNS (Central Nervous System)', 'Normal'],
+                    'per_abdomen' => ['Per Abdomen', 'Soft Spleen,Liver,Not Palpable'],
+                    'ent' => ['ENT', 'NAD']
+                ];
+            @endphp
+            @foreach($systemicExamFields as $key => $data)
                 <div class="space-y-2">
-                    <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. {{ $label }}</label>
-                    <input type="text" name="{{ $key }}" value="{{ old($key, $record->$key ?? '') }}"
+                    <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. {{ $data[0] }}</label>
+                    <input type="text" name="{{ $key }}" value="{{ old($key, $record->$key ?? $data[1]) }}"
                            class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20">
                 </div>
             @endforeach
@@ -563,12 +684,12 @@
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
             <div class="space-y-2">
                 <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. Doctor Name</label>
-                <input type="text" name="doctor_name" value="{{ old('doctor_name', $record->doctor_name ?? '') }}"
+                <input type="text" name="doctor_name" value="{{ old('doctor_name', $record->doctor_name ?? 'NILAY R. JAIN') }}"
                        class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20">
             </div>
             <div class="space-y-2">
                 <label class="text-sm font-bold text-foreground/80">{{ $labelCounter++ }}. Qualification</label>
-                <input type="text" name="doctor_qualification" value="{{ old('doctor_qualification', $record->doctor_qualification ?? '') }}"
+                <input type="text" name="doctor_qualification" value="{{ old('doctor_qualification', $record->doctor_qualification ?? 'MBBS, PGCIH REG, NO : G-77035') }}"
                        class="w-full rounded-xl border-border bg-secondary/30 py-2.5 px-4 text-sm transition-focus focus:bg-background focus:ring-2 focus:ring-primary/20">
             </div>
             <div class="space-y-2">

@@ -114,17 +114,7 @@
             font-size: 9px;
         }
 
-        /* ── Watermark ── */
-        .watermark {
-            position: fixed;
-            top: 50%; left: 50%;
-            transform: translate(-50%, -50%) rotate(-45deg);
-            font-size: 70px;
-            color: rgba(0,0,0,0.02);
-            z-index: -1;
-            white-space: nowrap;
-            pointer-events: none;
-        }
+
 
         /* ── PAGE BREAK — Section 7 onwards go to page 2 ── */
         .page-two-start {
@@ -150,13 +140,13 @@
         };
     @endphp
 
-    <div class="watermark">MEDICAL CERTIFICATE</div>
+
 
     {{-- ══════════════ HEADER ══════════════ --}}
     <div class="header">
         <h1>{{ config('enterprise-ui.workspace_name', 'Divit Hospital') }}</h1>
         <p>Occupational Health &amp; Medical Services</p>
-        <p style="font-size:8px;font-weight:normal;color:#555;">Reg No: 12345/OH/2024 | Contact: +91 98765 43210</p>
+        <p style="font-size:8px;font-weight:normal;color:#555;">Reg No: GUJGAN202500158PR | Contact: +91 9081187833</p>
     </div>
 
     <div class="report-title">
@@ -174,11 +164,11 @@
                 <th>{{ $num++ }}. Date of Exam</th><td>{{ $formatDate($record->examination_date) }}</td>
             </tr>
             <tr>
-                <th>{{ $num++ }}. Full Name</th><td><strong>{{ strtoupper($record->full_name) }}</strong></td>
+                <th>{{ $num++ }}. Employee Name</th><td><strong>{{ strtoupper($record->full_name) }}</strong></td>
                 <th>{{ $num++ }}. Father's Name</th><td>{{ $record->father_name }}</td>
             </tr>
             <tr>
-                <th>{{ $num++ }}. DOB</th><td>{{ $formatDate($record->dob) }}</td>
+                <th>{{ $num++ }}. Date Of Birth</th><td>{{ $formatDate($record->dob) }}</td>
                 <th>{{ $num++ }}. Age</th><td>{{ $getAge($record->dob) }} Years</td>
             </tr>
             <tr>
@@ -187,10 +177,16 @@
             </tr>
             <tr>
                 <th>{{ $num++ }}. Blood Group</th><td>{{ $record->blood_group }}</td>
-                <th>{{ $num++ }}. Mobile</th><td>{{ $record->mobile }}</td>
+                <th>{{ $num++ }}. Mobile Number</th><td>{{ $record->mobile }}</td>
             </tr>
             <tr>
-                <th>{{ $num++ }}. Company</th><td>{{ $record->company_name }}</td>
+                <th>{{ $num++ }}. Company Name & Address</th>
+                <td>
+                    {{ $record->company_name }}
+                    @if(optional($record->employee->company)->address)
+                        <br>{{ $record->employee->company->address }}
+                    @endif
+                </td>
                 <th>{{ $num++ }}. Department</th><td>{{ $record->department }}</td>
             </tr>
             <tr>
@@ -211,27 +207,14 @@
         </table>
     </div>
 
-    {{-- 2. Occupational Details --}}
-    <div class="section">
-        <div class="section-title">{{ $sectionNum++ }}. Occupational Details</div>
-        <table>
-            <tr>
-                <th>{{ $num++ }}. Hazardous Process</th><td>{{ $record->hazardous_process ?? 'N/A' }}</td>
-                <th>{{ $num++ }}. Dangerous Operation</th><td>{{ $record->dangerous_operation ?? 'N/A' }}</td>
-            </tr>
-            <tr>
-                <th>{{ $num++ }}. Materials Exposed</th><td>{{ $record->materials_exposed ?? 'N/A' }}</td>
-                <th>{{ $num++ }}. Prev. Occ. History</th><td>{{ $record->prev_occ_history }}</td>
-            </tr>
-        </table>
-    </div>
+
 
     {{-- 3. Physical Examination — 3 pairs per row, use cols-6 class --}}
     <div class="section">
         <div class="section-title">{{ $sectionNum++ }}. Physical Examination</div>
         <table class="cols-6">
             <tr>
-                <th>{{ $num++ }}. Temp</th><td>{{ $record->temperature }} °F</td>
+                <th>{{ $num++ }}. Temperature</th><td>{{ $record->temperature }} °F</td>
                 <th>{{ $num++ }}. Height</th><td>{{ $record->height }} cm</td>
                 <th>{{ $num++ }}. Weight</th><td>{{ $record->weight }} kg</td>
             </tr>
@@ -256,21 +239,64 @@
     {{-- 4. Vision Examination --}}
     <div class="section">
         <div class="section-title">{{ $sectionNum++ }}. Vision Examination</div>
+        <table style="width: 100%; border: none; margin-bottom: 3px;">
+            <tr>
+                <td style="width: 49%; padding: 0; vertical-align: top; border: none;">
+                    <table style="margin-bottom: 0;">
+                        <tr>
+                            <th colspan="2" style="text-align:center; background-color:#e9ecef; font-size: 10px;">RIGHT EYE</th>
+                        </tr>
+                        <tr>
+                            <th colspan="2" style="text-align:center; background-color:#f8f9fa;">With Specs</th>
+                        </tr>
+                        <tr>
+                            <th style="width: 50%;">Near Vision</th><td>{{ $record->near_vision_right }}</td>
+                        </tr>
+                        <tr>
+                            <th>Distant Vision</th><td>{{ $record->distant_vision_right }}</td>
+                        </tr>
+                        <tr>
+                            <th colspan="2" style="text-align:center; background-color:#f8f9fa;">Without Specs</th>
+                        </tr>
+                        <tr>
+                            <th>Near Vision</th><td>{{ $record->near_vision_right_without }}</td>
+                        </tr>
+                        <tr>
+                            <th>Distant Vision</th><td>{{ $record->distant_vision_right_without }}</td>
+                        </tr>
+                    </table>
+                </td>
+                <td style="width: 2%; border: none;"></td>
+                <td style="width: 49%; padding: 0; vertical-align: top; border: none;">
+                    <table style="margin-bottom: 0;">
+                        <tr>
+                            <th colspan="2" style="text-align:center; background-color:#e9ecef; font-size: 10px;">LEFT EYE</th>
+                        </tr>
+                        <tr>
+                            <th colspan="2" style="text-align:center; background-color:#f8f9fa;">With Specs</th>
+                        </tr>
+                        <tr>
+                            <th style="width: 50%;">Near Vision</th><td>{{ $record->near_vision_left }}</td>
+                        </tr>
+                        <tr>
+                            <th>Distant Vision</th><td>{{ $record->distant_vision_left }}</td>
+                        </tr>
+                        <tr>
+                            <th colspan="2" style="text-align:center; background-color:#f8f9fa;">Without Specs</th>
+                        </tr>
+                        <tr>
+                            <th>Near Vision</th><td>{{ $record->near_vision_left_without }}</td>
+                        </tr>
+                        <tr>
+                            <th>Distant Vision</th><td>{{ $record->distant_vision_left_without }}</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
         <table>
             <tr>
-                <th>{{ $num++ }}. Near Vision (R)</th><td>{{ $record->near_vision_right }}</td>
-                <th>{{ $num++ }}. Near Vision (L)</th><td>{{ $record->near_vision_left }}</td>
-            </tr>
-            <tr>
-                <th>{{ $num++ }}. Distant Vision (R)</th><td>{{ $record->distant_vision_right }}</td>
-                <th>{{ $num++ }}. Distant Vision (L)</th><td>{{ $record->distant_vision_left }}</td>
-            </tr>
-            <tr>
-                <th>{{ $num++ }}. Specs (R)</th><td>{{ $record->right_eye_specs }}</td>
-                <th>{{ $num++ }}. Specs (L)</th><td>{{ $record->left_eye_specs }}</td>
-            </tr>
-            <tr>
-                <th>{{ $num++ }}. Colour Vision</th><td colspan="3">{{ $record->colour_vision }}</td>
+                <th style="width: 19%;">{{ $num++ }}. Colour Vision</th><td>{{ $record->colour_vision }}</td>
             </tr>
         </table>
     </div>
@@ -332,6 +358,10 @@
                 <th>{{ $num++ }}. Br. Asthma</th><td>{{ $record->asthma }}</td>
             </tr>
         </table>
+    </div>
+
+    <div class="section">
+        <div class="section-title">{{ $sectionNum++ }}. Any History Of</div>
         <table>
             <tr>
                 <th>{{ $num++ }}. Heart Disease</th><td colspan="3">{{ $record->heart_disease }}</td>
@@ -340,15 +370,15 @@
                 <th>{{ $num++ }}. Past History</th><td colspan="3">{{ $record->past_history }}</td>
             </tr>
             <tr>
-                <th>{{ $num++ }}. Complaint</th><td colspan="3">{{ $record->present_complain }}</td>
+                <th>{{ $num++ }}. Present Complaint</th><td colspan="3">{{ $record->present_complain }}</td>
             </tr>
         </table>
     </div>
 
     {{-- ══════════════ PAGE 2 CONTENT ══════════════ --}}
 
-    {{-- 7. Family History — FORCES page break --}}
-    <div class="section page-two-start">
+    {{-- 7. Family History --}}
+    <div class="section">
         <div class="section-title">{{ $sectionNum++ }}. Family History</div>
         <table>
             <tr>
@@ -382,7 +412,7 @@
     </div>
 
     {{-- 9. Investigations --}}
-    <div class="section">
+    <div class="section" style="page-break-inside: avoid; break-inside: avoid;">
         <div class="section-title">{{ $sectionNum++ }}. Investigations</div>
         <table>
             <tr>
@@ -419,14 +449,14 @@
                 <th>{{ $num++ }}. SGPT</th><td>{{ $record->sgpt }} U/L</td>
             </tr>
             <tr>
-                <th>{{ $num++ }}. Creatinine</th><td>{{ $record->s_creatinine }} mg/dL</td>
+                <th>{{ $num++ }}. S.Creatinine</th><td>{{ $record->s_creatinine }} mg/dL</td>
                 <th>{{ $num++ }}. RBS</th><td>{{ $record->rbs }} mg/dL</td>
-                <th>{{ $num++ }}. Cholesterol</th><td>{{ $record->s_chol }} mg/dL</td>
+                <th>{{ $num++ }}. S.Cholesterol</th><td>{{ $record->s_chol }} mg/dL</td>
             </tr>
             <tr>
-                <th>{{ $num++ }}. TRG</th><td>{{ $record->s_trg }} mg/dL</td>
-                <th>{{ $num++ }}. HDL</th><td>{{ $record->s_hdl }} mg/dL</td>
-                <th>{{ $num++ }}. LDL</th><td>{{ $record->s_ldl }} mg/dL</td>
+                <th>{{ $num++ }}. S.TRG</th><td>{{ $record->s_trg }} mg/dL</td>
+                <th>{{ $num++ }}. S.HDL</th><td>{{ $record->s_hdl }} mg/dL</td>
+                <th>{{ $num++ }}. S.LDL</th><td>{{ $record->s_ldl }} mg/dL</td>
             </tr>
         </table>
         <table>
@@ -448,7 +478,7 @@
             <tr>
                 <th>{{ $num++ }}. Sugar</th><td>{{ $record->urine_sugar }}</td>
                 <th>{{ $num++ }}. Pus Cells</th><td>{{ $record->urine_pus_cell }} /h.p.f</td>
-                <th>{{ $num++ }}. RBC</th><td>{{ $record->urine_rbc }}</td>
+                <th>{{ $num++ }}. UrineRBC</th><td>{{ $record->urine_rbc }}</td>
             </tr>
             <tr>
                 <th>{{ $num++ }}. EpiCell</th><td>{{ $record->urine_epi_cell }} /h.p.f</td>
@@ -495,7 +525,7 @@
                 </td>
                 <td>
                     <div class="signature-line">Medical Officer Seal &amp; Signature</div>
-                    <div style="font-size:8px;margin-top:3px;">Dr. {{ $record->doctor_name }} | {{ $record->doctor_seal }}</div>
+                    <div style="font-size:8px;margin-top:3px;">Dr. {{ $record->doctor_name }} | {{ $record->doctor_qualification }} | {{ $record->doctor_seal }}</div>
                 </td>
             </tr>
         </table>
