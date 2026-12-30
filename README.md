@@ -140,11 +140,15 @@ Returns the currently authenticated user details.
     ```
 5.  **Run Development Server**:
     ```bash
-    php artisan serve
+    php -d upload_max_filesize=20M -d post_max_size=25M artisan serve
     npm run dev
     ```
 
 ---
+
+## Photo Upload Limits
+
+Employee and user profile photos support up to 20 MB per file. `public/.user.ini` sets PHP upload limits for CGI/FastCGI deployments. For other PHP setups, set `upload_max_filesize = 20M` and `post_max_size = 25M` in the server PHP configuration and restart PHP. If using Nginx, set `client_max_body_size 25M;` in the site configuration and reload Nginx.
 
 ## Testing with Postman
 A pre-configured Postman collection is included in the repository:

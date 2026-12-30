@@ -166,7 +166,7 @@
                 <label for="employee_photo" class="text-sm font-bold text-foreground/80">Employee Photo (Optional)</label>
                 <input id="employee_photo" type="file" name="photo" accept="image/jpeg,image/png"
                        class="block w-full rounded-xl border border-border bg-secondary/30 p-3 text-sm">
-                <p class="text-xs text-muted-foreground">JPG or PNG, up to 2 MB. Used on the medical card. Leave empty to keep the current photo.</p>
+                <p class="text-xs text-muted-foreground">JPG or PNG, up to 20 MB. Used on the medical card. Leave empty to keep the current photo.</p>
                 @error('photo') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                 @php $currentPhoto = ($prefillEmployee ?? $record->employee)?->photo_data_uri; @endphp
                 @if($currentPhoto)

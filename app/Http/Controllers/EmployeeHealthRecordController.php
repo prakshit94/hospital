@@ -124,7 +124,7 @@ class EmployeeHealthRecordController extends Controller
             'company_id' => 'required|exists:companies,id',
             'employee_id' => 'nullable|string|max:255',
             'full_name' => 'required|string|max:255',
-            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048|dimensions:max_width=6000,max_height=6000',
+            'photo' => 'nullable|image|mimes:jpg,jpeg,png|max:20480|dimensions:max_width=6000,max_height=6000',
             'gender' => 'required|in:male,female,other',
             'dob' => 'required|date|before:today',
             'mobile' => 'nullable|string|max:20',

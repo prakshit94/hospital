@@ -25,7 +25,8 @@ class EmployeePhotoTest extends TestCase
         $this->assertTrue(Validator::make([], $photoRules)->passes());
         $this->assertTrue(Validator::make(['photo' => UploadedFile::fake()->image('portrait.jpg')], $photoRules)->passes());
         $this->assertFalse(Validator::make(['photo' => UploadedFile::fake()->create('document.pdf')], $photoRules)->passes());
-        $this->assertFalse(Validator::make(['photo' => UploadedFile::fake()->image('large.png')->size(2049)], $photoRules)->passes());
+        $this->assertTrue(Validator::make(['photo' => UploadedFile::fake()->image('large.png')->size(20480)], $photoRules)->passes());
+        $this->assertFalse(Validator::make(['photo' => UploadedFile::fake()->image('too-large.png')->size(20481)], $photoRules)->passes());
     }
 
     public function test_upload_is_stored_privately_and_old_photo_is_deleted_only_after_commit(): void
